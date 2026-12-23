@@ -5,7 +5,7 @@ A one-page website that turns the access-control **IN REPORT** (.xlsx) into
 Live at **https://punchout.badiya.in** (GitHub Pages).
 
 1. Open the site and choose the report. On a PC you can also drag it in.
-2. Check the preview and click **Download time.jpg**.
+2. Check the preview and click **Download** (it saves `time.jpg`).
 3. Put `time.jpg` on the display.
 
 ## What it shows

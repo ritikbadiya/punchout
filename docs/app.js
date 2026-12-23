@@ -28,7 +28,6 @@
   const tidy = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
   const norm = (s) => tidy(s).toUpperCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const fmtHM = (mins) => { const m = ((mins % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); };
-  const fmtHMS = (secs) => pad2(Math.floor(secs / 3600)) + ':' + pad2(Math.floor(secs / 60) % 60) + ':' + pad2(secs % 60);
   const dateKey = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
   const fmtDate = (key) => { const [y, m, d] = key.split('-'); return `${d}-${m}-${y}`; };
   const todayKey = () => { const t = new Date(); return dateKey(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
@@ -179,7 +178,6 @@
   function render() {
     const list = people();
     renderReportInfo(list);
-    renderList(list);
     $('#dlJpg').disabled = !state.report;
     paintPanel($('#panel'), list.map((p) => ({ name: p.name, time: leaveTime(p.secs) })),
       state.report ? fmtDate(state.report.date) : '');
@@ -201,15 +199,6 @@
         r.date === todayKey() ? el('span', { class: 'chip ok', text: 'today' }) : el('span', { class: 'chip warn', text: 'not today' })),
       el('span', {}, el('strong', { text: String(list.length) }), ' people punched in'),
     );
-  }
-
-  function renderList(list) {
-    $('#listCard').hidden = !state.report;
-    $('#listCount').textContent = `(${list.length})`;
-    $('#listTable tbody').replaceChildren(...list.map((p) => el('tr', {},
-      el('td', { text: p.name }),
-      el('td', { class: 'num muted-cell', text: fmtHMS(p.secs) }),
-      el('td', { class: 'num out', text: leaveTime(p.secs) }))));
   }
 
   /* ---------- the panel image ---------- */
