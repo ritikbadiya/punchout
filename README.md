@@ -67,6 +67,12 @@ each other. Connect the PC to the phone's hotspot instead and use the new addres
 
 After that, every `git push` updates the site within a minute or two.
 
+**When you change `app.js` or `styles.css`**, also raise the `?v=` number on
+them in `docs/index.html`, e.g. `app.js?v=3` → `app.js?v=4`. Browsers keep
+these files for about 10 minutes. Without a new number, a browser can pair the
+new page with the old cached script, and the page then fails with errors like
+"Cannot set properties of null".
+
 ## Files
 
 | Path | What it is |
