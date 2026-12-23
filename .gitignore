@@ -1,13 +1,15 @@
-# local test server data and secrets
-.dev.vars
-local-data.json
-local-data.tmp
+# Never commit reports or generated images: they contain names and times.
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+time.jpg
+time.png
+*.jpg
+*.jpeg
+*.png
 
-# Cloudflare / editor files
-.wrangler/
-node_modules/
+# Python / OS / editor files
+__pycache__/
 .DS_Store
 Thumbs.db
-
-# Python
-__pycache__/

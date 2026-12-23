@@ -1,106 +1,78 @@
 # Punch Out Time Panel
 
-Live at **https://punchout.badiya.in** (once deployed, see below).
+A one-page website that turns the access-control **IN REPORT** (.xlsx) into
+`time.jpg` for the office display.
+Live at **https://punchout.badiya.in** (GitHub Pages).
 
-Upload the day's access-control **IN REPORT** (.xlsx). The site finds each
-employee's first punch-in, adds **8 hr 31 min**, and makes `time.jpg` for the
-office panel. Employees are listed A–Z, two columns, as on the current panel.
+1. Open the site and choose the report. On a PC you can also drag it in.
+2. Check the preview and click **Download time.jpg**.
+3. Put `time.jpg` on the display.
 
-- The image is always exactly **1456 × 832 pixels**, the size the office display accepts.
-- A PC and a phone make **the same image**: the font ships with the site
-  (`public/fonts/`) and the image settings are stored on the server, not per browser.
-- The Excel file is read **in the browser only**. Attendance data is never uploaded.
-- Only the employee list and the image settings are stored on the server.
-- Adding, deleting or ignoring names, and changing image settings, needs the
-  **admin password**. The server checks the password, so it can't be bypassed
-  from the browser.
+## What it shows
 
-## Daily use
+- Everyone who punched in, in the report, sorted A–Z in two columns. A long
+  list switches to three or four columns automatically.
+- **Leave time = first punch-in + 8 hr 31 min, rounded UP to the next whole
+  minute.** Leaving at the shown time therefore always gives a stay of at
+  least 8 hr 31 min. Examples:
+  - in 09:22:00 → 17:53, a stay of exactly 8:31:00
+  - in 09:21:59 → 17:53, because 17:52 would be 59 seconds short
+- The report lists two times for each punch: the turnstile time and the server
+  time. They differ by a second or two, and the later one is used. This keeps the
+  shown time safe whichever of the two the attendance system counts.
+- The image is always exactly **1456 × 832 pixels**, the size the display accepts.
+- A PC and a phone make the same image, because the font ships with the site
+  (`docs/fonts/`).
 
-1. Open the site and drop in the report (on a phone, tap to choose the file).
-2. Check the preview, then click **Download time.jpg** and load it onto the panel.
-3. If the **New names** box appears, unlock **Admin**, check Sh./Sm. and the
-   spelling, then click **Add selected**. Use **Ignore** for people who should
-   never be on the panel. Contractors and security cards are hidden by default.
+## Privacy
 
-**Image settings** appear when admin is unlocked. You can change the 8 hr 31 min,
-how seconds are treated, the heading, columns, colours and name style. The preview
-shows changes straight away, but they apply to other devices only after you click
-**Save for everyone**. The image size is fixed at 1456 × 832 and can't be changed here.
+- The report is read **inside the browser**. It is never uploaded anywhere and
+  nothing is saved, so no names or times ever reach GitHub or any server.
+- This repository contains only the website code: no reports, names or images.
+  `.gitignore` blocks Excel files and images, so a report or `time.jpg` can't be
+  committed by accident. Still, keep reports outside this folder.
 
 ## Test on this PC and your phone
 
-Python is all you need.
-
 1. Double-click `start-local-server.bat` (or run `python local-server.py`).
-2. The window shows two addresses: one for this PC and one for your phone,
-   e.g. `http://192.168.1.5:8080`. The phone must be on the **same Wi-Fi**.
-3. The admin password is shown in the window too. It is stored in `.dev.vars`,
-   and you can edit that file to change it.
-4. If Windows asks about the firewall, allow **Python** on **Private networks**.
-   If the phone can't connect, check the PC's Wi-Fi is set to "Private".
+2. A black window opens and shows two addresses: one for this PC and one for
+   your phone, e.g. `http://192.168.1.5:8080`. The phone must be on the same Wi-Fi.
+3. Keep the window open while testing, and close it to stop.
 
-The local employee list and settings are saved in `local-data.json`. Delete that
-file to go back to the starting list (`public/seed.js`) and default settings.
+If the phone can't open the page, the Wi-Fi may block devices from talking to
+each other. Connect the PC to the phone's hotspot instead and use the new address.
 
-## Go live on punchout.badiya.in (Cloudflare Pages, free)
+## Put it on GitHub Pages (free)
 
-GitHub Pages can only serve fixed files. It can't save a shared employee list or
-check a password safely. Cloudflare Pages serves the same static site **plus** a
-small server function (`functions/api/employees.js`) and a key-value store (KV)
-for the list. All of this fits easily in the free plan.
+1. On GitHub, create a new **public** repository, e.g. `punchout`, and push this folder:
 
-1. **Put the code on GitHub.** Push this `punch-panel` folder to a repository
-   (a private one is fine). `.gitignore` keeps out the local password and data.
-2. **Create the store.** In the Cloudflare dashboard go to *Storage & Databases → KV →
-   Create*, and name it e.g. `punch-panel-roster`.
-3. **Create the site.** Go to *Workers & Pages → Create → Pages → Connect to Git*
-   and pick the repository. Then set:
-   - Framework preset: **None**
-   - Build command: *(leave empty)*
-   - Build output directory: **`public`**
-4. **Connect the store and set the password.** In the Pages project go to
-   *Settings*:
-   - *Bindings → Add → KV namespace*: variable name **`ROSTER`**, then pick the
-     namespace from step 2.
-   - *Variables and Secrets → Add*: type **Secret**, name **`ADMIN_PASSWORD`**,
-     value = a strong password.
-   - Then *Deployments → latest → Retry deployment* so these take effect.
-5. **Add your domain.** Go to *Custom domains → Set up a custom domain* and
-   enter **`punchout.badiya.in`**.
-   - If badiya.in's DNS is already on Cloudflare, this is one click.
-   - Otherwise, add a CNAME record where badiya.in's DNS is managed:
-     name **`punchout`**, target **`<project-name>.pages.dev`** (shown in the
-     Pages project). HTTPS is set up automatically.
+   ```
+   git remote add origin https://github.com/<your-username>/punchout.git
+   git push -u origin main
+   ```
 
-Each push to GitHub then redeploys the site automatically. The first time an
-admin adds, deletes or ignores a name, or saves the image settings, the starting
-list is saved to KV. After that, `seed.js` is no longer used.
+2. In the repository go to **Settings → Pages**. Set *Source* to
+   **Deploy from a branch**, *Branch* to **main**, and *folder* to **/docs**,
+   then click **Save**.
+3. Still on that page, check that *Custom domain* shows **punchout.badiya.in**.
+   The `docs/CNAME` file sets it. If it is empty, enter it and click **Save**.
+4. Wherever badiya.in's DNS is managed, add one record:
 
-**Undo:** each save also keeps the previous list in KV under `roster:previous`.
-You can view it under *KV → your namespace* if something is deleted by mistake.
+   | Type | Name | Value |
+   |---|---|---|
+   | CNAME | `punchout` | `<your-username>.github.io` |
 
-**Optional, keep the whole site private:** the page and the employee names can be
-opened by anyone who has the link. To limit it to specific people, put the domain
-behind *Cloudflare Zero Trust → Access* (free for up to 50 users). Each person
-then signs in with an emailed code.
+5. When GitHub shows the domain as working (from a few minutes up to an hour),
+   tick **Enforce HTTPS**.
+
+After that, every `git push` updates the site within a minute or two.
 
 ## Files
 
 | Path | What it is |
 |---|---|
-| `public/index.html`, `styles.css`, `app.js` | The site: reads the report, matches names, draws the image |
-| `public/seed.js` | Starting employee list (empty: add employees from a report) |
-| `public/fonts/` | Carlito Bold (same letter widths as Calibri), SIL Open Font License |
-| `public/vendor/xlsx.full.min.js` | SheetJS 0.20.3, the library that reads Excel files (Apache-2.0) |
-| `functions/api/employees.js` | Cloudflare server code: stores the list and settings, checks the password |
+| `docs/index.html`, `styles.css`, `app.js` | The website: reads the report, works out the times, draws the image |
+| `docs/vendor/xlsx.full.min.js` | SheetJS 0.20.3, the library that reads Excel files (Apache-2.0) |
+| `docs/fonts/` | Carlito Bold (same letter widths as Calibri), SIL Open Font License |
+| `docs/CNAME`, `docs/.nojekyll` | GitHub Pages settings: custom domain, serve files as they are |
 | `local-server.py`, `start-local-server.bat` | Local test server for PC and phone |
-
-### How names are matched
-
-A report name matches an employee when it is (1) the same name, ignoring
-case, spaces and punctuation, or (2) the same words in a different order, or
-(3) a name that contains all the words of the employee's name, if only one
-report name does. For example, "First Last" matches "FIRST MIDDLE LAST".
-The employee table shows "in report as …" whenever the two names differ, so a
-wrong match is easy to spot.

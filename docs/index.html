@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Punch Out Time Panel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23FFB020' stroke-width='3'/%3E%3Cpath d='M16 10v6l4 3' fill='none' stroke='%23FFB020' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1>Punch Out Time Panel</h1>
+      <p>IN report (.xlsx) in, panel image out</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-main">
+      <div class="card">
+        <h2><span class="step">1</span> Choose the IN report</h2>
+        <label id="drop" class="drop">
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm,.csv">
+          <span class="drop-icon" aria-hidden="true"></span>
+          <span class="drop-text mouse"><strong>Drop the .xlsx file here</strong> or click to choose</span>
+          <span class="drop-text touch"><strong>Tap to choose the .xlsx file</strong></span>
+          <small>The file is read on this device only. Nothing is uploaded or saved.</small>
+        </label>
+        <div id="reportInfo" class="report-info" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step">2</span> Download the image</h2>
+          <button id="dlJpg" class="btn primary" type="button" disabled>Download time.jpg</button>
+        </div>
+        <div id="preview" class="preview" title="Click to zoom in or out"><canvas id="panel" aria-label="Panel image preview"></canvas></div>
+        <p class="hint">1456 × 832 pixels, the size the office display accepts. Click or tap the image to zoom.</p>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <div id="listCard" class="card" hidden>
+        <h2>Names in the report <span id="listCount" class="count"></span></h2>
+        <p class="muted">Leave time = first punch-in + 8 hr 31 min, <strong>rounded up</strong> to the next minute, so leaving at that time always gives at least 8 hr 31 min.</p>
+        <div class="table-wrap">
+          <table id="listTable" class="table">
+            <thead><tr><th>Name</th><th class="num">In</th><th class="num">Leave at</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
