@@ -1,0 +1,13 @@
+# local test server data and secrets
+.dev.vars
+local-data.json
+local-data.tmp
+
+# Cloudflare / editor files
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
